@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Search, Play, Pause, Download, ExternalLink, Loader2, BookText, X, SearchX, Info } from 'lucide-svelte';
+	import { Search, Play, Pause, Download, ExternalLink, Loader2, BookText, X, SearchX, Info, Heart } from 'lucide-svelte';
 	import DictionarySidebar from '$lib/components/DictionarySidebar.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import Modal from '$lib/components/Modal.svelte';
@@ -280,6 +280,9 @@ import { highlightTargetWord } from '$lib/utils/highlight';
 				<p>Find real Japanese example sentences fast, with audio and one-click Anki export.</p>
 			</div>
 			<div class="header-actions">
+				<a href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer" class="icon-link" title="Sponsor on GitHub">
+					<Heart size={20} />
+				</a>
 				<a href="https://github.com/DaveMcMartin/jitori" target="_blank" rel="noreferrer" class="icon-link" title="GitHub">
 					<GithubIcon size={20} />
 				</a>

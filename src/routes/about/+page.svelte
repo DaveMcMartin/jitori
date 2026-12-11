@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, Info, Database, Layers, ExternalLink } from 'lucide-svelte';
+	import { ArrowLeft, Info, Database, Layers, ExternalLink, Heart } from 'lucide-svelte';
 	import GithubIcon from '$lib/components/GithubIcon.svelte';
 </script>
 
@@ -83,6 +83,20 @@
 			<a href="https://github.com/DaveMcMartin/jitori" target="_blank" rel="noreferrer" class="github-btn">
 				<GithubIcon size={18} />
 				View on GitHub
+			</a>
+		</section>
+
+		<section class="section" id="sponsor">
+			<div class="section-title">
+				<Heart size={20} />
+				<h2>Sponsorship</h2>
+			</div>
+			<p>
+				Jitori stays free to use and free to self-host. Sponsorship on GitHub pays for development time and the infrastructure that keeps this instance online.
+			</p>
+			<a href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer" class="sponsor-btn">
+				<Heart size={18} />
+				Sponsor on GitHub
 			</a>
 		</section>
 	</div>
@@ -203,6 +217,25 @@
 
 	.github-btn:hover {
 		background: #e2e8f0;
+		transform: translateY(-2px);
+	}
+
+	.sponsor-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		background: #3b82f6;
+		color: #f8fafc;
+		padding: 0.75rem 1.5rem;
+		border-radius: 0.75rem;
+		text-decoration: none;
+		font-weight: 700;
+		margin-top: 1.5rem;
+		transition: transform 0.2s, background-color 0.2s;
+	}
+
+	.sponsor-btn:hover {
+		background: #2563eb;
 		transform: translateY(-2px);
 	}
 </style>

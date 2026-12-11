@@ -2,6 +2,7 @@
 	"name": "jitori",
 	"private": true,
 	"version": "1.0.0",
+	"funding": "https://github.com/sponsors/DaveMcMartin",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
