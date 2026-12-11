@@ -68,10 +68,6 @@ Update `wrangler.toml` with your specific `database_id` and R2 bucket details.
 
 Configure your deck name and note type in the app settings sidebar.
 
-## Sponsorship
-
-Jitori is free to use and free to self-host. [GitHub Sponsors](https://github.com/sponsors/DaveMcMartin) pays for development time and the infrastructure that runs [jitori.davidmartins.net](https://jitori.davidmartins.net).
-
 ## Project Structure
 - `src/`: SvelteKit application code.
 - `scripts/`: Data parsing and D1/R2 management tooling.
