@@ -1,0 +1,21 @@
+{% if has_kanji %}
+  <div class="kanji-content">
+    <div class="kanji-literal">{{ literal }}</div>
+    <div class="kanji-meta">
+      {% for meta in kanji_meta %}
+        <span>{{ meta.label }}: {{ meta.value }}</span>
+      {% endfor %}
+    </div>
+    {% for section in kanji_sections %}
+      <div class="kanji-section">
+        <h4>{{ section.label }}</h4>
+        <p>{{ section.value }}</p>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="popup-error">
+    <svg class="icon icon-lg"><use href="#i-search-x"></use></svg>
+    <p>Kanji "{{ literal }}" not found in our records.</p>
+  </div>
+{% endif %}

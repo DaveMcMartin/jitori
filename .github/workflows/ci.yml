@@ -2,25 +2,42 @@ name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: '22.x'
-          cache: 'npm'
-      - name: Create .env
-        run: cp .env.example .env
-      - name: Install dependencies
-        run: npm ci
-      - name: Run Svelte Check
-        run: npm run check
-      - name: Run Tests
-        run: npm test
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Audit dependencies
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+
+      - name: Check third-party notices
+        run: scripts/check-notices
+
+      - name: Run Rust tests
+        run: cargo test --locked
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py"

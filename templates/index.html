@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block body_class %}app-body{% endblock %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar dictionary-sidebar">
+    <div class="sidebar-header">
+      <svg class="icon"><use href="#i-languages"></use></svg>
+      <h2>Dictionary</h2>
+    </div>
+    <div class="language-switch" aria-label="Dictionary language">
+      <a class="lang-option{% if lang_en %} active{% endif %}" href="{{ en_href }}"{% if lang_en %} aria-current="true"{% endif %}>EN</a>
+      <a class="lang-option{% if lang_jp %} active{% endif %}" href="{{ jp_href }}"{% if lang_jp %} aria-current="true"{% endif %}>JP</a>
+    </div>
+    <div class="sidebar-scroll">
+      {% if !has_query %}
+        <div class="empty-state">
+          <svg class="icon icon-lg"><use href="#i-ghost"></use></svg>
+          <p>Enter a search term to see dictionary definitions here.</p>
+        </div>
+      {% else if entries.is_empty() && kanji.is_empty() %}
+        <div class="empty-state">
+          <svg class="icon icon-lg"><use href="#i-search-x"></use></svg>
+          <p>No dictionary matches found for "{{ q }}".</p>
+        </div>
+      {% else %}
+        {% if !kanji.is_empty() %}
+          <section class="panel">
+            <h3>Kanji in query</h3>
+            <div class="kanji-grid">
+              {% for item in kanji %}
+                <a class="kanji-chip" href="/kanji/{{ item.literal }}" data-kanji-link>
+                  <span class="literal">{{ item.literal }}</span>
+                  <span class="meaning">{{ item.meaning }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+        {% if !entries.is_empty() %}
+          <section class="panel">
+            <h3>Word entries</h3>
+            <div class="entries">
+              {% for entry in entries %}
+                <article class="entry">
+                  <div class="entry-head">
+                    <p class="entry-kanji">{{ entry.primary_kanji }}</p>
+                    <p class="entry-reading">{{ entry.primary_reading }}</p>
+                  </div>
+                  <p class="entry-gloss">{{ entry.gloss }}</p>
+                  <div class="entry-tags">
+                    <svg class="icon icon-xs"><use href="#i-book"></use></svg>
+                    <span>{{ entry.parts_label }}</span>
+                  </div>
+                  <button type="button" class="export-btn" data-export="word" data-word="{{ entry.export_word }}" data-sentence="{{ entry.export_word }}" data-translation="" data-word-definition="{{ entry.gloss }}">
+                    <svg class="icon icon-xs export-icon"><use href="#i-external"></use></svg>
+                    <svg class="icon icon-xs spinner export-spinner"><use href="#i-loader"></use></svg>
+                    <span class="export-label">Export to Anki</span>
+                  </button>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <img src="/app-icon.svg" alt="Jitori Logo" class="app-logo">
+      <div class="hero-content">
+        <h1>Jitori Sentence Bank</h1>
+        <p>Find real Japanese example sentences fast, with audio and one-click Anki export.</p>
+      </div>
+      <div class="header-actions">
+        <a href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer" class="icon-link" title="Sponsor on GitHub" aria-label="Sponsor on GitHub">
+          <svg class="icon"><use href="#i-heart"></use></svg>
+        </a>
+        <a href="https://github.com/DaveMcMartin/jitori" target="_blank" rel="noreferrer" class="icon-link" title="GitHub" aria-label="GitHub">
+          <svg class="icon icon-fill"><use href="#i-github"></use></svg>
+        </a>
+        <a href="/about" class="icon-link" title="About" aria-label="About">
+          <svg class="icon"><use href="#i-info"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <form class="search-bar" action="/" method="get">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <label class="input-shell">
+        <svg class="icon"><use href="#i-search"></use></svg>
+        <span class="sr-only">Search Japanese</span>
+        <input type="text" name="q" value="{{ q }}" placeholder="Type a Japanese word (e.g. 食べる, きれい, 勉強)" autocomplete="off">
+      </label>
+      <button type="submit" class="search-btn">
+        <svg class="icon spinner search-spinner"><use href="#i-loader"></use></svg>
+        <span>Search</span>
+      </button>
+    </form>
+
+    {% if has_expansion %}
+      <section class="expansion">
+        <div class="expansion-title">
+          <svg class="icon icon-sm"><use href="#i-book"></use></svg>
+          <span>Detected <strong>{{ expansion_part_of_speech }}</strong>{% if expansion_has_base %} · base form <strong>{{ expansion_base_form }}</strong>{% endif %}</span>
+        </div>
+        <div class="chips">
+          {% for term in expansion_terms %}
+            <span class="chip">{{ term }}</span>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <p class="status" id="app-status" role="status"{% if status.is_empty() %} hidden{% endif %}>{{ status }}</p>
+    <p class="error main-error" id="app-error" role="alert"{% if error.is_empty() %} hidden{% endif %}>{{ error }}</p>
+
+    <section class="results" id="results">
+      {% if results.is_empty() %}
+        <div class="empty">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <p>Search to see your sentence list here.</p>
+        </div>
+      {% else %}
+        {% for sentence in results %}
+          <article class="sentence-card">
+            <div class="sentence-main">
+              <p class="jp">{% for ch in sentence.chars %}{% if ch.kanji %}<a class="kanji-inline" href="/kanji/{{ ch.text }}" data-kanji-link>{{ ch.text }}</a>{% else %}<span>{{ ch.text }}</span>{% endif %}{% endfor %}</p>
+              <p class="translation">{{ sentence.translation }}</p>
+            </div>
+            <div class="actions">
+              {% if !sentence.audio_url.is_empty() %}
+                <button type="button" class="action-btn play-btn" data-audio-url="{{ sentence.audio_url }}" aria-pressed="false">
+                  <svg class="icon icon-sm icon-play"><use href="#i-play"></use></svg>
+                  <svg class="icon icon-sm icon-pause"><use href="#i-pause"></use></svg>
+                  <span class="play-label">Play audio</span>
+                </button>
+                <a class="action-btn" href="{{ sentence.audio_url }}" download target="_blank" rel="noreferrer">
+                  <svg class="icon icon-sm"><use href="#i-download"></use></svg>
+                  Download audio
+                </a>
+              {% endif %}
+              <button type="button" class="action-btn primary export-btn" data-export="sentence" data-sentence="{{ sentence.sentence }}" data-sentence-highlighted="{{ sentence.highlighted }}" data-translation="{{ sentence.translation }}" data-word="{{ sentence.export_word }}" data-word-definition="{{ sentence.export_definition }}" data-audio-url="{{ sentence.audio_url }}" data-audio-filename="{{ sentence.audio_filename }}">
+                <svg class="icon icon-sm export-icon"><use href="#i-external"></use></svg>
+                <svg class="icon icon-sm spinner export-spinner"><use href="#i-loader"></use></svg>
+                <span class="export-label">Export to Anki</span>
+              </button>
+            </div>
+          </article>
+        {% endfor %}
+      {% endif %}
+    </section>
+  </main>
+
+  <aside class="sidebar anki-sidebar">
+    <div class="sidebar-header">
+      <svg class="icon"><use href="#i-settings"></use></svg>
+      <h2>Anki Setup</h2>
+    </div>
+    <div class="status-row">
+      <div class="status">
+        <svg class="icon icon-sm"><use href="#i-database"></use></svg>
+        <span>Connection</span>
+        <span id="anki-connected" class="anki-state" hidden>
+          <svg class="icon icon-xs success"><use href="#i-check"></use></svg>
+          <strong>Connected</strong>
+        </span>
+        <span id="anki-offline" class="anki-state">
+          <svg class="icon icon-xs error-icon"><use href="#i-alert"></use></svg>
+          <strong>Offline</strong>
+        </span>
+      </div>
+      <button type="button" class="refresh-btn" id="anki-refresh">
+        <svg class="icon icon-xs" id="anki-refresh-icon"><use href="#i-refresh"></use></svg>
+        Refresh
+      </button>
+    </div>
+    <div class="anki-info" id="anki-offline-info" hidden>
+      <svg class="icon icon-xs info-icon"><use href="#i-info"></use></svg>
+      <p>If you're having trouble connecting, ensure <strong><a href="https://ankiweb.net/shared/info/2055492159" target="_blank" rel="noreferrer">Anki Connect</a></strong> is running on this machine and <code>{{ origin }}</code> is in the <code>webCorsOriginList</code> in Anki settings.</p>
+    </div>
+    <div class="sidebar-scroll anki-fields">
+      <div class="field">
+        <label for="anki-url">AnkiConnect URL</label>
+        <input id="anki-url" type="text" value="http://127.0.0.1:8765" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="anki-deck">Deck</label>
+        <select id="anki-deck" disabled><option value="">Select a deck</option></select>
+      </div>
+      <div class="field">
+        <label for="anki-note-type">Note Type</label>
+        <select id="anki-note-type" disabled><option value="">Select a note type</option></select>
+      </div>
+      <div class="mapping" id="anki-mapping" hidden>
+        <h3>Field Mapping</h3>
+        <div class="anki-info mapping-info">
+          <svg class="icon icon-xs info-icon"><use href="#i-info"></use></svg>
+          <p>Not sure how to set up Anki or what card template to use? Check out this <strong><a href="https://tatsumoto.neocities.org/blog/setting-up-anki" target="_blank" rel="noreferrer">setup guide</a></strong> and this <strong><a href="https://ankiweb.net/shared/info/1557722832" target="_blank" rel="noreferrer">recommended card template</a></strong>.</p>
+        </div>
+        <div class="field">
+          <label for="field-sentence">Sentence</label>
+          <select id="field-sentence" data-field="sentence"><option value="">-- None --</option></select>
+        </div>
+        <div class="field-checkbox">
+          <input id="highlight-target-word" type="checkbox">
+          <label for="highlight-target-word">Highlight target word</label>
+        </div>
+        <div class="field">
+          <label for="field-translation">Translation</label>
+          <select id="field-translation" data-field="translation"><option value="">-- None --</option></select>
+        </div>
+        <div class="field">
+          <label for="field-word">Word</label>
+          <select id="field-word" data-field="word"><option value="">-- None --</option></select>
+        </div>
+        <div class="field">
+          <label for="field-word-definition">Word Definition</label>
+          <select id="field-word-definition" data-field="wordDefinition"><option value="">-- None --</option></select>
+        </div>
+        <div class="field">
+          <label for="field-audio">Sentence Audio</label>
+          <select id="field-audio" data-field="audio"><option value="">-- None --</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <button type="button" class="save-btn" id="anki-save">
+        <svg class="icon icon-sm"><use href="#i-save"></use></svg>
+        <span id="anki-save-label">Save</span>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<dialog class="modal-dialog" id="duplicate-dialog" aria-labelledby="duplicate-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="duplicate-title">Duplicate Card Detected</h3>
+      <button type="button" class="close-btn" data-close-dialog aria-label="Close dialog">
+        <svg class="icon icon-sm"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>It looks like this card already exists in your Anki deck. Do you want to add it anyway?</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" data-close-dialog>Cancel</button>
+      <button type="button" class="btn-confirm" id="duplicate-confirm">Add Anyway</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal-dialog kanji-dialog" id="kanji-dialog" aria-labelledby="kanji-dialog-title">
+  <div class="kanji-popup" id="kanji-dialog-content">
+    <div class="kanji-popup-header">
+      <h3 id="kanji-dialog-title">Kanji details</h3>
+      <button type="button" class="close-btn" data-close-dialog aria-label="Close kanji details">
+        <svg class="icon icon-sm"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="popup-loading">
+      <svg class="icon icon-lg spinner"><use href="#i-loader"></use></svg>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

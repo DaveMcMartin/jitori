@@ -1,85 +1,87 @@
-# Data Pipeline & Production Import
+# Data Pipeline
 
-This guide explains how to acquire the source data and import it into a production Cloudflare D1 database.
+Jitori uses a single SQLite database and serves audio from external object storage. The Rust server only reads the database at runtime.
 
-## 1. Source Data Acquisition
+## 1. Source data
 
-To populate the full database, you need to download the following archives and place them in the **root** of the project:
+Place these files in the project root:
 
-### A. Ankidrone Sentence Pack
-- **Source**: [Tatsumoto's Ankidrone Sentence Pack](https://tatsumoto-ren.github.io/blog/ankidrone-sentence-pack.html)
-- **File**: `Ankidrone Sentence Pack V4.apkg`
-- **Description**: Contains 58k+ sentences with high-quality audio.
+- **Ankidrone Sentence Pack V4.apkg** — sentences and audio.
+- **JMdict_english.zip** — JMdict, XML or Yomitan format.
+- **KANJIDIC_english.zip** — KANJIDIC2, XML or Yomitan format.
+- **Kaikki Japanese Wiktionary export** — JSONL or JSONL.GZ.
 
-### B. JMdict (Dictionary Entries)
-- **Source**: [JMdict (Electronic Dictionary Research and Development Group)](http://www.edrdg.org/jmdict/j_jmdict.html)
-- **File**: `JMdict_english.zip` (Yomitan format recommended)
-- **Description**: The primary source for Japanese-English definitions.
+## 2. Prepare the database
 
-### C. KANJIDICT (Kanji Data)
-- **Source**: [KANJIDICT2](http://www.edrdg.org/kanjidic/kanjidic2.html)
-- **File**: `KANJIDIC_english.zip` (Yomitan format recommended)
-- **Description**: Detailed information for 10k+ kanji characters.
+The Python importers create the schema from `migrations/0001_init.sql` if the database file is new. When the Rust server later opens that database, it detects the existing schema and records the migration as applied without recreating tables.
 
-### D. Japanese Wiktionary (Japanese Definitions)
-- **Source**: [Kaikki Japanese Wiktionary export](https://kaikki.org/dictionary/Japanese/)
-- **File**: a Japanese JSONL or JSONL.GZ export
-- **License**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
----
-
-## 2. Full Production Pipeline
-
-### Step A: Audio Processing (R2)
-Extract the audio from the Anki deck and upload it to Cloudflare R2 so it can be served publicly.
-
-```bash
-# 1. Extract audio to data/audio/
-python3 scripts/download_sentence_audio.py --workers 8
-
-# 2. Upload to your R2 bucket (configured in wrangler.toml)
-python3 scripts/upload_sentence_audio_to_r2.py
+```sh
+python3 -m pip install -r scripts/requirements.txt
 ```
 
-### Step B: Database Schema (D1)
-Initialize the production database schema.
+### Sentences
 
-```bash
-npx wrangler d1 migrations apply jitori --remote
+```sh
+python3 scripts/import_sentences.py --input "Ankidrone Sentence Pack V4.apkg" --db jitori.sqlite
 ```
 
-### Step C: Bulk Data Import
-Generate high-performance SQL files and execute them on Cloudflare.
+The importer stores `audio_path` as the object key and computes `sentence_length`. It no longer stores a full audio URL. The server's later migrations build the `sentence_fts` FTS5 trigram index and add triggers that keep it synchronized on future imports. Because the FTS index is keyed by SQLite rowid, run `sqlite3 jitori.sqlite < scripts/rebuild_search_index.sql` after manually running `VACUUM` on the database.
 
-```bash
-# 1. Generate SQL and Import Sentences
-python3 scripts/import_sentences_to_d1.py
+### Dictionaries and kanji
 
-# 2. Generate SQL and Import Dictionary
-python3 scripts/import_dictionaries_to_d1.py
-
-# 3. Generate Japanese Wiktionary SQL chunks without importing them
-python3 scripts/import_wiktionary_to_d1.py data/wiktionary/kaikki.org-dictionary-Japanese.jsonl.gz data/wiktionary_sql --chunk-size 10000
-
-# 4. Validate one chunk against the local D1 database, then import every chunk remotely
-npx wrangler d1 execute jitori --local --file=data/wiktionary_sql/wiktionary_0001.sql
-for file in data/wiktionary_sql/*.sql; do
-  npx wrangler d1 execute jitori --remote --file="$file"
-done
+```sh
+python3 scripts/import_dictionaries.py --jmdict-zip JMdict_english.zip --kanjidict-zip KANJIDIC_english.zip --db jitori.sqlite
 ```
 
-Raw Wiktionary exports and generated SQL chunks are intentionally untracked. The importer only generates deterministic SQL; it never calls Wrangler or modifies a database.
+Use `--scope jmdict` or `--scope kanjidict` to import only one source.
 
----
+### Japanese Wiktionary
 
-## 3. Troubleshooting
-
-### Manual Execution
-If the Python script encounters a timeout while calling Wrangler for the 170MB+ dictionary file, you can run the final import command manually in your terminal:
-
-```bash
-npx wrangler d1 execute jitori --remote --file=data/dictionary_full.sql
+```sh
+python3 scripts/import_wiktionary.py data/wiktionary/kaikki.org-dictionary-Japanese.jsonl.gz --db jitori.sqlite
 ```
 
-### Large File Support
-D1 supports up to 5GB SQL files. Ensure your SQL files are generated using `INSERT OR REPLACE` to allow for safe retries without duplication errors.
+Duplicate entry IDs are replaced, and each import starts from a clean Wiktionary table.
+
+## 3. Audio files
+
+Extract files from the Anki deck:
+
+```sh
+python3 scripts/download_sentence_audio.py --output data/audio --workers 8
+```
+
+Upload `data/audio/` to your object storage so the relative key matches `sentence.audio_path`. Keep the same filenames if you can; changing keys requires updating the database. Set `AUDIO_BASE_URL` to the public HTTPS base URL of the bucket or CDN.
+
+Example with rclone:
+
+```sh
+rclone copy data/audio remote:jitori-audio --transfers 16
+```
+
+The app does not need storage credentials. Both browser playback and AnkiConnect download audio from `AUDIO_BASE_URL`.
+
+Verify audio after moving files by checking that paths from the database answer with HTTP 200 under the new base URL. A sample check:
+
+```sh
+sqlite3 jitori.sqlite "SELECT DISTINCT audio_path FROM sentence WHERE audio_path != '' LIMIT 50;" |
+  while read -r key; do curl -fsS -o /dev/null -I "$AUDIO_BASE_URL/$key" || echo "missing: $key"; done
+```
+
+## 4. Moving from the old Cloudflare database
+
+No application data is written at runtime, so cutover does not need a write freeze.
+
+1. Before removing Cloudflare access, export D1: `npx wrangler d1 export jitori --remote --output data/d1.sql`.
+2. Copy the export into the new schema. The importer drops the old `sentence.audio_url` column, copies every other column, replaces existing tables, and checks that source and target row counts match for all six tables:
+
+   ```sh
+   python3 scripts/import_d1_export.py data/d1.sql --db jitori.sqlite
+   ```
+
+   Alternatively, rebuild the database from the original source files with the importers above.
+3. Run representative searches against the new server.
+4. Move audio and set `AUDIO_BASE_URL`.
+5. Deploy the Rust binary behind the reverse proxy, smoke-test search, audio, kanji, dictionary language, and Anki export, then switch DNS.
+
+The old `sentence.audio_url` column is ignored by the new app and is not part of the new schema.

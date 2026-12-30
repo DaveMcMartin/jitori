@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Jitori - Japanese Sentence Bank{% endblock %}</title>
+  <meta name="description" content="Search Japanese sentence examples with conjugation-aware lookup, high-quality audio playback, and one-click Anki export.">
+  <meta name="keywords" content="japanese, sentences, dictionary, anki, learning, language, audio, immersion">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ origin }}/">
+  <meta property="og:title" content="Jitori - Japanese Sentence Bank">
+  <meta property="og:description" content="Search Japanese sentence examples with conjugation-aware lookup, audio, and Anki export.">
+  <meta property="og:image" content="{{ origin }}/screenshot.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jitori - Japanese Sentence Bank">
+  <meta name="twitter:description" content="Search Japanese sentence examples with conjugation-aware lookup, audio, and Anki export.">
+  <meta name="twitter:image" content="{{ origin }}/screenshot.jpeg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-256x256.png">
+  <link rel="stylesheet" href="{{ "/css/app.css"|asset }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% include "icons.html" %}
+{% block content %}{% endblock %}
+<script type="module" src="{{ "/js/app.js"|asset }}"></script>
+</body>
+</html>

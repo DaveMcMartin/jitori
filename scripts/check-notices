@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+version=0.9.3
+tool_root="$root/target/cargo-about-$version"
+tool="$tool_root/bin/cargo-about"
+mode=${1:---check}
+
+if [ "$#" -gt 1 ] || { [ "$mode" != "--check" ] && [ "$mode" != "--write" ]; }; then
+    echo "usage: $0 [--check|--write]" >&2
+    exit 2
+fi
+
+if [ ! -x "$tool" ]; then
+    cargo install cargo-about --version "=$version" --features cli --locked --root "$tool_root"
+fi
+
+mkdir -p "$root/target"
+tmp=$(mktemp "$root/target/third-party-notices.XXXXXX")
+raw="$tmp.raw"
+trap 'rm -f "$tmp" "$raw"' EXIT HUP INT TERM
+
+cd "$root"
+"$tool" generate --all-features --locked --fail \
+    --config about.toml --output-file "$raw" about.hbs
+
+awk '
+    { sub(/\r$/, ""); sub(/[[:blank:]]+$/, "") }
+    NF { while (blank > 0) { print ""; blank-- }; print; next }
+    { blank++ }
+' "$raw" > "$tmp"
+
+if [ "$mode" = "--write" ]; then
+    cat "$tmp" > public/THIRD_PARTY_NOTICES.txt
+elif ! cmp -s "$tmp" public/THIRD_PARTY_NOTICES.txt; then
+    echo "public/THIRD_PARTY_NOTICES.txt is stale; run scripts/check-notices --write" >&2
+    exit 1
+fi

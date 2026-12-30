@@ -1,0 +1,41 @@
+[package]
+name = "jitori"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/DaveMcMartin/jitori"
+description = "Japanese sentence search with conjugation-aware lookup, audio, and Anki export"
+
+[lib]
+name = "jitori"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jitori"
+path = "src/bin/jitori.rs"
+
+[dependencies]
+anyhow = "1"
+askama = { version = "0.16", default-features = false, features = ["derive", "std", "urlencode"] }
+axum = "0.8"
+hex = "0.4"
+mecab_rs = { version = "0.1", features = ["ipadic"] }
+mime_guess = "2"
+percent-encoding = "2"
+regex = "1"
+rust-embed = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tower-http = { version = "0.7", features = ["compression-br", "compression-gzip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[dev-dependencies]
+boa_engine = "0.22"
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

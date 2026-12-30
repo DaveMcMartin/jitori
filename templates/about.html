@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}About - Jitori{% endblock %}
+{% block body_class %}app-body{% endblock %}
+{% block content %}
+<div class="about-page">
+  <header class="about-header">
+    <a href="/" class="back-link">
+      <svg class="icon icon-sm"><use href="#i-arrow-left"></use></svg>
+      Back to Search
+    </a>
+    <h1>About Jitori</h1>
+  </header>
+
+  <div class="about-content">
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon"><use href="#i-database"></use></svg>
+        <h2>Japanese Dictionary Data</h2>
+      </div>
+      <p>Japanese definitions are derived from Japanese Wiktionary through Kaikki and Wiktextract, and are available under the CC BY-SA 4.0 license.</p>
+      <a href="https://ja.wiktionary.org/wiki/Wiktionary:%E8%91%97%E4%BD%9C%E6%A8%A9" target="_blank" rel="noreferrer" class="source-link">
+        <svg class="icon icon-sm"><use href="#i-external"></use></svg>
+        Japanese Wiktionary attribution and license
+      </a>
+    </section>
+
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon"><use href="#i-info"></use></svg>
+        <h2>Project Goal</h2>
+      </div>
+      <p>Jitori was built to help Japanese language learners find real, high-quality example sentences with ease.</p>
+    </section>
+
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon"><use href="#i-database"></use></svg>
+        <h2>Sentence Source</h2>
+      </div>
+      <p>All 58,000+ sentences in Jitori come from the <strong>Ankidrone Sentence Pack</strong> by <strong>Tatsumoto</strong>.</p>
+      <a href="https://tatsumoto.neocities.org/blog/ankidrone-sentence-pack" target="_blank" rel="noreferrer" class="source-link">
+        <svg class="icon icon-sm"><use href="#i-external"></use></svg>
+        Visit Ankidrone Sentence Pack
+      </a>
+    </section>
+
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon"><use href="#i-layers"></use></svg>
+        <h2>Tech Stack</h2>
+      </div>
+      <ul class="tech-list">
+        <li><strong>Server:</strong> Rust with Axum and Askama templates</li>
+        <li><strong>Database:</strong> SQLite</li>
+        <li><strong>Storage:</strong> Object storage for audio assets</li>
+        <li><strong>Dictionary Data:</strong> JMdict and Kanjidict via Yomitan</li>
+        <li><strong>Japanese Analysis:</strong> MeCab port (`mecab_rs`) with IPADIC</li>
+        <li><strong>Frontend:</strong> Server-rendered HTML with minimal JavaScript</li>
+      </ul>
+    </section>
+
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon icon-fill"><use href="#i-github"></use></svg>
+        <h2>Open Source</h2>
+      </div>
+      <p>Jitori is open source and available on GitHub. Contributions, bug reports, and suggestions are welcome!</p>
+      <a href="https://github.com/DaveMcMartin/jitori" target="_blank" rel="noreferrer" class="github-btn">
+        <svg class="icon"><use href="#i-github"></use></svg>
+        View on GitHub
+      </a>
+      <div>
+        <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer" class="source-link">
+          <svg class="icon icon-sm"><use href="#i-book"></use></svg>
+          Third-party notices and licenses
+        </a>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <div class="about-section-title">
+        <svg class="icon"><use href="#i-heart"></use></svg>
+        <h2>Sponsorship</h2>
+      </div>
+      <p>Jitori stays free to use and free to self-host. Sponsorship on GitHub pays for development time and the infrastructure that keeps this instance online.</p>
+      <a href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer" class="sponsor-btn">
+        <svg class="icon"><use href="#i-heart"></use></svg>
+        Sponsor on GitHub
+      </a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -31,7 +31,7 @@ def main() -> int:
 	deck_path = validate_sentence_input_path(args.input)
 	args.output.mkdir(parents=True, exist_ok=True)
 	args.log.parent.mkdir(parents=True, exist_ok=True)
-	items = [item for item in iter_normalized_sentences(deck_path, public_audio_base_url="https://unused.local") if item["audio_path"]]
+	items = [item for item in iter_normalized_sentences(deck_path) if item["audio_path"]]
 	processor = ResilientProcessor[dict](
 		name="audio-download",
 		state_db_path=args.state_db,

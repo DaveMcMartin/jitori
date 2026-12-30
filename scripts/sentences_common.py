@@ -12,10 +12,8 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator
-from urllib.parse import quote
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_PUBLIC_AUDIO_BASE_URL = "https://jitori-storage.davidmartins.net"
 DEFAULT_ANKI_DECK_PATH = PROJECT_ROOT / "Ankidrone Sentence Pack V4.apkg"
 
 FIELD_SEPARATOR = "\x1f"
@@ -47,9 +45,9 @@ def validate_sentence_input_path(path: Path) -> Path:
 	return resolved_path
 
 
-def iter_normalized_sentences(input_path: Path, public_audio_base_url: str) -> Iterator[dict]:
+def iter_normalized_sentences(input_path: Path) -> Iterator[dict]:
 	with AnkiDeckArchive(validate_sentence_input_path(input_path)) as deck:
-		yield from deck.iter_normalized_sentences(public_audio_base_url)
+		yield from deck.iter_normalized_sentences()
 
 
 def build_normalized_sentence_record(
@@ -59,7 +57,6 @@ def build_normalized_sentence_record(
 	audio_path: str,
 	sentence: str,
 	translation: str,
-	public_audio_base_url: str,
 	word: str = "",
 	word_definition: str = ""
 ) -> dict:
@@ -74,7 +71,6 @@ def build_normalized_sentence_record(
 		),
 		"source": source,
 		"audio_path": normalized_audio_path,
-		"audio_url": build_public_audio_url(normalized_audio_path, public_audio_base_url) if normalized_audio_path else "",
 		"sentence": sentence.strip(),
 		"translation": translation.strip(),
 		"word": word.strip(),
@@ -92,10 +88,6 @@ def build_sentence_id(
 	identity = note_id.strip() or audio_path or "\n".join((source.strip(), sentence.strip(), translation.strip()))
 	return hashlib.sha1(identity.encode("utf-8")).hexdigest()
 
-
-def build_public_audio_url(audio_path: str, public_audio_base_url: str) -> str:
-	base = public_audio_base_url.rstrip("/")
-	return f"{base}/{quote(audio_path.lstrip('/'), safe='/')}"
 
 
 def strip_html(value: str) -> str:
@@ -276,7 +268,7 @@ class AnkiDeckArchive:
 		self.media_member_name_by_checksum = None
 		self.archive_member_names = set()
 
-	def iter_normalized_sentences(self, public_audio_base_url: str) -> Iterator[dict]:
+	def iter_normalized_sentences(self) -> Iterator[dict]:
 		if self.connection is None:
 			raise RuntimeError("Anki deck archive is not open")
 		rows = self.connection.execute("SELECT id, mid, tags, flds FROM notes ORDER BY id ASC")
@@ -301,7 +293,6 @@ class AnkiDeckArchive:
 				audio_path=audio_path,
 				sentence=sentence,
 				translation=translation,
-				public_audio_base_url=public_audio_base_url,
 				word=strip_html(fields.get("VocabKanji", "")),
 				word_definition=strip_html(fields.get("VocabDef", ""))
 			)

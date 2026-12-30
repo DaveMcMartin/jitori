@@ -1,0 +1,62 @@
+[
+  {
+    "input": "to eat",
+    "output": "to eat"
+  },
+  {
+    "input": "[\"to eat\", \"to live\"]",
+    "output": "to eat; to live"
+  },
+  {
+    "input": "[{\"content\": {\"content\": \"repetition mark in katakana\", \"tag\": \"li\"}, \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}, {\"content\": {\"content\": [\"see: \", {\"content\": \"一の字点\", \"href\": \"?query=一の字点&wildcards=off\", \"lang\": \"ja\", \"tag\": \"a\"}, {\"content\": \" kana iteration mark\", \"data\": {\"content\": \"refGlosses\"}, \"style\": {\"fontSize\": \"65%\", \"verticalAlign\": \"middle\"}, \"tag\": \"span\"}], \"tag\": \"li\"}, \"data\": {\"content\": \"references\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"➡️ \"}, \"tag\": \"ul\"}]",
+    "output": "repetition mark in katakana; see: 一の字点 kana iteration mark"
+  },
+  {
+    "input": "{\"content\": \"something\"}",
+    "output": "something"
+  },
+  {
+    "input": "{\"content\": \"eat\"}; {\"content\": [{\"content\": \"live\", \"tag\": \"li\"}, {\"content\": \"subsist\", \"tag\": \"li\"}]}",
+    "output": "eat; live; subsist"
+  },
+  {
+    "input": "[{'content': [{'content': '(I) will', 'tag': 'li'}, {'content': '(I) shall', 'tag': 'li'}], 'data': {'content': 'glossary'}, 'lang': 'en', 'style': {'listStyleType': 'circle'}, 'tag': 'ul'}, {'content': {'content': 'on non-五段 stem, e.g. 食べる→食べよう; indicates intention', 'tag': 'li'}, 'data': {'content': 'notes'}, 'lang': 'ja', 'style': {'listStyleType': \"'📝 '\"}, 'tag': 'ul'}]; [{'content': {'content': \"let's\", 'tag': 'li'}, 'data': {'content': 'glossary'}, 'lang': 'en', 'style': {'listStyleType': 'circle'}, 'tag': 'ul'}, {'content': {'content': 'on non-五段 stem; indicates suggestion or invitation', 'tag': 'li'}, 'data': {'content': 'notes'}, 'lang': 'ja', 'style': {'listStyleType': \"'📝 '\"}, 'tag': 'ul'}]; [{'content': [{'content': '(I) wonder (if)', 'tag': 'li'}, {'content': 'might it be (that)', 'tag': 'li'}, {'content': 'maybe', 'tag': 'li'}, {'content': 'perhaps', 'tag': 'li'}, {'content': 'perchance', 'tag': 'li'}], 'data': {'content': 'glossary'}, 'lang': 'en', 'style': {'listStyleType': 'circle'}, 'tag': 'ul'}, {'content': {'content': 'on non-五段 stem; indicates speculation', 'tag': 'li'}, 'data': {'content': 'notes'}, 'lang': 'ja', 'style': {'listStyleType': \"'📝 '\"}, 'tag': 'ul'}]; よう",
+    "output": "(I) will; (I) shall; on non-五段 stem, e.g. 食べる→食べよう; indicates intention; let's; on non-五段 stem; indicates suggestion or invitation; (I) wonder (if); might it be (that); maybe; perhaps; perchance; on non-五段 stem; indicates speculation; よう"
+  },
+  {
+    "input": "{\"content\": {\"content\": \"to eat\", \"tag\": \"li\"}, \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}; {\"content\": [{\"content\": \"to live on (e.g. a salary)\", \"tag\": \"li\"}, {\"content\": \"to live off\", \"tag\": \"li\"}, {\"content\": \"to subsist on\", \"tag\": \"li\"}], \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}",
+    "output": "to eat; to live on (e.g. a salary); to live off; to subsist on"
+  },
+  {
+    "input": "{\"content\": {\"content\": \"voiced repetition mark in katakana\", \"tag\": \"li\"}, \"data\": {\"content\": \"infoGlossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"\"ℹ️ \"\"}, \"tag\": \"ul\"}",
+    "output": "voiced repetition mark in katakana"
+  },
+  {
+    "input": "{\"content\": [{\"content\": \"one\"s school\", \"tag\": \"li\"}, {\"content\": \"school one attends or works at\", \"tag\": \"li\"}], \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}; [{\"content\": {\"content\": \"driving school\", \"tag\": \"li\"}, \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}, {\"content\": {\"content\": [\"see: \", {\"content\": \"自動車学校\", \"href\": \"?query=自動車学校&wildcards=off\", \"lang\": \"ja\", \"tag\": \"a\"}, {\"content\": \" driving school\", \"data\": {\"content\": \"refGlosses\"}, \"style\": {\"fontSize\": \"65%\", \"verticalAlign\": \"middle\"}, \"tag\": \"span\"}], \"tag\": \"li\"}, \"data\": {\"content\": \"references\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"\"➡️ \"\"}, \"tag\": \"ul\"}]",
+    "output": "one\"s school; school one attends or works at; driving school; see: 自動車学校 driving school"
+  },
+  {
+    "input": "[{'content': {'content': 'negative question', 'tag': 'li'}, 'data': {'content': 'glossary'}, 'lang': 'en', 'style': {'listStyleType': 'circle'}, 'tag': 'ul'}, {'content': {'content': 'question asked in the negative (e.g. \"Can\\'t you read Japanese?\")', 'tag': 'li'}, 'data': {'content': 'infoGlossary'}, 'lang': 'en', 'style': {'listStyleType': \"'ℹ️ '\"}, 'tag': 'ul'}]",
+    "output": "negative question; question asked in the negative (e.g. \"Can't you read Japanese?\")"
+  },
+  {
+    "input": "as one would expect; just as you\"d expect (from); just like (someone); still; all the same; after all; usu. as 〜に; see: さすがに 2. still; all the same; after all; [{\"content\": {\"content\": \"even ... (e.g. \"even a genius\")\", \"tag\": \"li\"}, \"data\": {\"content\": \"glossary\"}, \"lang\": \"en\", \"style\": {\"listStyleType\": \"circle\"}, \"tag\": \"ul\"}, {\"content\": {\"content\": \"as さすがの...も\", \"tag\": \"li\"}, \"data\": {\"content\": \"notes\"}, \"lang\": \"ja\", \"style\": {\"listStyleType\": \"\"📝 \"\"}, \"tag\": \"ul\"}]; 流石 遉 有繋 〈さすが〉 ★ 🅁 🅁",
+    "output": "as one would expect; just as you\"d expect (from); just like (someone); still; all the same; after all; usu. as 〜に; see: さすがに 2. still; all the same; after all; even ... (e.g. \"even a genius\"); as さすがの...も; 流石 遉 有繋 〈さすが〉 ★ 🅁 🅁"
+  },
+  {
+    "input": "",
+    "output": ""
+  },
+  {
+    "input": "plain; with; semicolons",
+    "output": "plain; with; semicolons"
+  },
+  {
+    "input": "[{\"content\": \"a\", \"tag\": \"li\"}, {\"content\": \"b\", \"tag\": \"li\"}]",
+    "output": "a; b"
+  },
+  {
+    "input": "[{\"content\": {\"content\": \"first\", \"tag\": \"li\"}, \"data\": {\"content\": \"glossary\"}, \"tag\": \"ul\"}, {\"content\": {\"content\": [\"see: \", {\"content\": \"参照\", \"tag\": \"a\"}, {\"content\": \" note\", \"tag\": \"span\"}], \"tag\": \"li\"}, \"tag\": \"ul\"}]",
+    "output": "first; see: 参照 note"
+  }
+]

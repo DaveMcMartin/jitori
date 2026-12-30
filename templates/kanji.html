@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kanji {{ literal }} - Jitori{% endblock %}
+{% block body_class %}app-body{% endblock %}
+{% block content %}
+<main class="detail-page">
+  <div class="kanji-popup">
+    <div class="kanji-popup-header">
+      <a class="back-link" href="/">
+        <svg class="icon icon-sm"><use href="#i-arrow-left"></use></svg>
+        Back to search
+      </a>
+      <h3>Kanji details</h3>
+    </div>
+    {% include "_kanji_detail.html" %}
+  </div>
+</main>
+{% endblock %}
