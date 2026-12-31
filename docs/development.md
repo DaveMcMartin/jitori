@@ -5,8 +5,6 @@
 - **Rust stable** to run and test the server.
 - **Python 3.12+** only for full data imports and the optional seed script.
 
-No Node.js, npm, or Wrangler is required.
-
 ## Quick start
 
 ```sh
@@ -49,6 +47,6 @@ python3 scripts/seed_dev_db.py --reset
 
 - The browser JavaScript lives in `public/js/app.js` and only handles AnkiConnect, localStorage config, audio playback, and the kanji `<dialog>`.
 - Search, dictionary lookup, kanji details, and highlighting are rendered by Rust.
-- Rust tests include parity fixtures from the previous TypeScript logic, plus MeCab-based tests for classification, conjugation classes, and multi-word search groups.
+- Rust tests include MeCab-based tests for classification, conjugation classes, and multi-word search groups.
 - The first development run expands the bundled IPADIC dictionary into the platform cache. Set `MECAB_CACHE_DIR` to choose a different writable directory.
 - AnkiConnect is external to the app; export behavior is verified with unit tests plus a manual test against a running Anki instance.

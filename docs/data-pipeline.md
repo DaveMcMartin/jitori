@@ -61,27 +61,4 @@ rclone copy data/audio remote:jitori-audio --transfers 16
 
 The app does not need storage credentials. Both browser playback and AnkiConnect download audio from `AUDIO_BASE_URL`.
 
-Verify audio after moving files by checking that paths from the database answer with HTTP 200 under the new base URL. A sample check:
-
-```sh
-sqlite3 jitori.sqlite "SELECT DISTINCT audio_path FROM sentence WHERE audio_path != '' LIMIT 50;" |
-  while read -r key; do curl -fsS -o /dev/null -I "$AUDIO_BASE_URL/$key" || echo "missing: $key"; done
-```
-
-## 4. Moving from the old Cloudflare database
-
-No application data is written at runtime, so cutover does not need a write freeze.
-
-1. Before removing Cloudflare access, export D1: `npx wrangler d1 export jitori --remote --output data/d1.sql`.
-2. Copy the export into the new schema. The importer drops the old `sentence.audio_url` column, copies every other column, replaces existing tables, and checks that source and target row counts match for all six tables:
-
-   ```sh
-   python3 scripts/import_d1_export.py data/d1.sql --db jitori.sqlite
-   ```
-
-   Alternatively, rebuild the database from the original source files with the importers above.
-3. Run representative searches against the new server.
-4. Move audio and set `AUDIO_BASE_URL`.
-5. Deploy the Rust binary behind the reverse proxy, smoke-test search, audio, kanji, dictionary language, and Anki export, then switch DNS.
-
-The old `sentence.audio_url` column is ignored by the new app and is not part of the new schema.
+Verify audio after moving files by checking that paths from the database answer with HTTP 200 under the new base URL.

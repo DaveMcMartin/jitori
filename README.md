@@ -43,12 +43,12 @@ The server runs migrations and seeds development data automatically. The script 
 | `DATABASE_PATH` | `jitori.sqlite` | SQLite database file; must be absolute in production |
 | `DATABASE_URL` | derived from `DATABASE_PATH` | Overrides `DATABASE_PATH` |
 | `APP_ORIGIN` | local development | Public origin, e.g. `https://jitori.example`; enables production checks |
-| `AUDIO_BASE_URL` | legacy Jitori storage URL | Public base URL for audio objects |
+| `AUDIO_BASE_URL` | Jitori storage URL | Public base URL for audio objects |
 | `MECAB_CACHE_DIR` | platform cache directory | Writable directory for the bundled IPADIC dictionary; set this in production if the service user has no cache directory |
 
 Audio files are never served by the Rust server. The database stores each object key in `sentence.audio_path`, and the app builds `AUDIO_BASE_URL/<key>` at render time. Move files to another bucket or CDN by keeping the keys and changing `AUDIO_BASE_URL`.
 
-Anki settings are stored in the browser's `localStorage` as JSON. The previous encrypted value was not secret, so existing users need to enter their Anki setup once.
+Anki settings are stored in the browser's `localStorage` as JSON. 
 
 ## Full data
 
@@ -67,7 +67,7 @@ python3 scripts/import_wiktionary.py data/wiktionary/kaikki.org-dictionary-Japan
 
 Upload `data/audio/` to your object storage under the same relative keys. The upload is intentionally left to your storage tooling.
 
-See [docs/data-pipeline.md](docs/data-pipeline.md) for source files, migration from the old Cloudflare database, and verification steps. Full third-party license texts are in [public/THIRD_PARTY_NOTICES.txt](public/THIRD_PARTY_NOTICES.txt) and are served at `/THIRD_PARTY_NOTICES.txt`.
+See [docs/data-pipeline.md](docs/data-pipeline.md) for source files and verification steps. Full third-party license texts are in [public/THIRD_PARTY_NOTICES.txt](public/THIRD_PARTY_NOTICES.txt) and are served at `/THIRD_PARTY_NOTICES.txt`.
 
 ## Deploy
 
@@ -75,7 +75,7 @@ See [docs/data-pipeline.md](docs/data-pipeline.md) for source files, migration f
 cargo build --release --bin jitori
 ```
 
-Run `target/release/jitori` behind a reverse proxy, point it at an absolute `DATABASE_PATH`, and set `APP_ORIGIN` and `AUDIO_BASE_URL`. There is no Node build step and no separate worker or cron process.
+Run `target/release/jitori` behind a reverse proxy, point it at an absolute `DATABASE_PATH`, and set `APP_ORIGIN` and `AUDIO_BASE_URL`.
 
 ## Credits
 

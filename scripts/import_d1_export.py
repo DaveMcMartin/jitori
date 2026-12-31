@@ -29,7 +29,11 @@ def import_d1_export(dump_path: Path, database_path: Path) -> dict[str, tuple[in
 		source_path = Path(tmp) / "d1-export.sqlite"
 		source = sqlite3.connect(str(source_path))
 		try:
-			source.executescript(dump_path.read_text(encoding="utf-8"))
+			source.execute("PRAGMA journal_mode=OFF")
+			source.execute("PRAGMA synchronous=OFF")
+			dump = dump_path.read_text(encoding="utf-8")
+			script = dump if "BEGIN TRANSACTION;" in dump else "BEGIN;\n" + dump + "\nCOMMIT;"
+			source.executescript(script)
 		finally:
 			source.close()
 
